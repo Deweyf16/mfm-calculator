@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retirement Readiness | mFm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:        #F4EFE3;
+      --card-bg:      #FEFCF8;
+      --border:       #DDD3BB;
+      --navy:         #1E3A5F;
+      --navy-hover:   #2A4F7E;
+      --text:         #2C2418;
+      --muted:        #7A6F62;
+      --green:        #2E7D52;
+      --green-glow:   rgba(57, 141, 95, 0.15);
+      --yellow:       #E8C200;
+      --yellow-glow:  rgba(232, 194, 0, 0.16);
+      --red:          #A83226;
+      --red-glow:     rgba(168, 50, 38, 0.15);
+      --gold:         #C8920A;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 48px 20px 60px;
+    }
+
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    /* ── Brand header ── */
+    .brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+
+    .brand-mark .f { color: var(--gold); }
+
+    .brand-name {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .brand-intro {
+      font-size: 15px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 6px 32px rgba(30, 58, 95, 0.09);
+      overflow: hidden;
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Desktop: side-by-side */
+    @media (min-width: 760px) {
+      .container { max-width: 920px; }
+
+      .card-body {
+        flex-direction: row;
+        align-items: stretch;
+      }
+
+      .col-left {
+        flex: 0 0 340px;
+        border-right: 1.5px solid var(--border);
+      }
+
+      .col-right {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Single-column inputs in the narrower left panel */
+      .col-left .input-grid { grid-template-columns: 1fr; }
+
+      /* Hide the top rule inside #results — col-left border does the dividing */
+      .top-divider { display: none; }
+
+      /* Center the prompt vertically in the right column */
+      #prompt {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    .panel {
+      padding: 32px 36px;
+    }
+
+    @media (max-width: 520px) {
+      .panel { padding: 24px 20px; }
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .panel-label {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* ── Inputs ── */
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .input-grid { grid-template-columns: 1fr; }
+    }
+
+    .input-grid .span-2 { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: var(--muted);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .field input {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      width: 100%;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    .field input.has-prefix { padding-left: 26px; }
+
+    .field input::-webkit-inner-spin-button,
+    .field input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* Lighter placeholders so they're clearly not real data */
+    .field input::placeholder {
+      color: #C4BAB0;
+      opacity: 1;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+
+    .field input.is-error { border-color: var(--red); }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .field-error {
+      font-size: 11px;
+      color: var(--red);
+      display: none;
+    }
+
+    .field-error.show { display: block; }
+
+    /* ── Prompt ── */
+    #prompt {
+      padding: 36px 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── Results ── */
+    #results { display: none; }
+    #results.show { display: block; }
+
+    .status-panel {
+      text-align: center;
+      padding-bottom: 8px;
+    }
+
+    /* Traffic light: 3-light housing (horizontal) */
+    .tl-housing {
+      width: 138px;
+      height: 52px;
+      background: #1C1C1C;
+      border-radius: 14px;
+      margin: 0 auto 22px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 0;
+      box-shadow:
+        0 5px 16px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.04),
+        inset 0 -1px 0 rgba(0,0,0,0.4);
+    }
+
+    .tl-light {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Off: dark recessed lens */
+    .tl-light.off {
+      background: #1A1A1A;
+      box-shadow:
+        0 0 0 2px #2A2A2A,
+        inset 0 2px 5px rgba(0,0,0,0.8);
+    }
+
+    /* On: lit with color emanating outward */
+    .tl-red-light.on {
+      background: radial-gradient(circle at 36% 34%, rgba(255,255,255,0.18) 0%, var(--red) 52%);
+      box-shadow:
+        0 0 6px 2px rgba(168,50,38,0.9),
+        0 0 18px 6px rgba(168,50,38,0.45),
+        0 0 36px 10px rgba(168,50,38,0.15);
+    }
+
+    .tl-yellow-light.on {
+      background: radial-gradient(circle at 36% 34%, rgba(255,255,255,0.22) 0%, var(--yellow) 52%);
+      box-shadow:
+        0 0 6px 2px rgba(232,194,0,0.95),
+        0 0 18px 6px rgba(232,194,0,0.45),
+        0 0 36px 10px rgba(232,194,0,0.15);
+    }
+
+    .tl-green-light.on {
+      background: radial-gradient(circle at 36% 34%, rgba(255,255,255,0.18) 0%, var(--green) 52%);
+      box-shadow:
+        0 0 6px 2px rgba(46,125,82,0.9),
+        0 0 18px 6px rgba(46,125,82,0.45),
+        0 0 36px 10px rgba(46,125,82,0.15);
+    }
+
+    .status-line {
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 12px;
+      padding: 0 16px;
+    }
+
+    .status-detail {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .stat-box {
+      background: #F5F0E8;
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .stat-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* ── Adjustment panel ── */
+    .adj-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .adj-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 26px;
+    }
+
+    .slider-group { margin-bottom: 26px; }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .slider-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .slider-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-left: 5px;
+      display: none;
+    }
+
+    .badge.show { display: inline; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 5px;
+      outline: none;
+      cursor: pointer;
+      background: var(--border);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--navy);
+      cursor: pointer;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+      transition: background 0.15s;
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb { background: var(--navy-hover); }
+
+    .range-ends {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+    }
+
+    .range-end { font-size: 10px; color: var(--muted); }
+
+    .reset-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+      display: none;
+      margin-top: 4px;
+    }
+
+    .reset-btn.show { display: inline; }
+
+    .assumption-note {
+      font-size: 12px;
+      font-style: italic;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 28px;
+    }
+
+    .footer-note {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .footer-brand {
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0.65;
+      margin-top: 8px;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="brand">
+      <div class="brand-mark">m<span class="f">F</span>m</div>
+      <div class="brand-name">Marcus Financial Matters</div>
+      <div class="brand-intro">Five numbers. One honest answer. Let's see where you stand.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+
+        <!-- ── Left column: Inputs ── -->
+        <div class="col-left">
+          <div class="panel">
+            <div class="panel-label">Your Numbers</div>
+            <div class="input-grid">
+
+              <div class="field">
+                <label for="f-age">Current Age</label>
+                <div class="input-wrap">
+                  <input type="number" id="f-age" placeholder="42" min="25" max="70">
+                </div>
+                <span class="field-error" id="err-age"></span>
+              </div>
+
+              <div class="field">
+                <label for="f-retire">Target Retirement Age</label>
+                <div class="input-wrap">
+                  <input type="number" id="f-retire" placeholder="65" min="26" max="80">
+                </div>
+                <span class="field-error" id="err-retire"></span>
+              </div>
+
+              <div class="field">
+                <label for="f-income">Monthly Net Income</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input type="number" id="f-income" class="has-prefix" placeholder="8,500">
+                </div>
+                <span class="field-hint">After taxes and deductions</span>
+                <span class="field-error" id="err-income"></span>
+              </div>
+
+              <div class="field">
+                <label for="f-savings">Monthly Savings</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input type="number" id="f-savings" class="has-prefix" placeholder="1,200">
+                </div>
+                <span class="field-hint">What you're setting aside each month</span>
+                <span class="field-error" id="err-savings"></span>
+              </div>
+
+              <div class="field span-2">
+                <label for="f-current">Current Retirement Savings</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input type="number" id="f-current" class="has-prefix" placeholder="185,000">
+                </div>
+                <span class="field-hint">Total saved so far — 401k, IRA, everything</span>
+                <span class="field-error" id="err-current"></span>
+              </div>
+
+            </div>
+          </div>
+        </div><!-- /col-left -->
+
+        <!-- ── Right column: Results ── -->
+        <div class="col-right">
+
+          <div id="prompt">
+            Fill in your numbers and your results will appear here.
+          </div>
+
+          <div id="results">
+            <hr class="divider top-divider">
+            <div class="panel">
+              <div class="panel-label">Where You Stand</div>
+              <div class="status-panel">
+                <div class="tl-housing">
+                  <div class="tl-light tl-red-light off" id="tl-red"></div>
+                  <div class="tl-light tl-yellow-light off" id="tl-yellow"></div>
+                  <div class="tl-light tl-green-light off" id="tl-green"></div>
+                </div>
+                <div class="status-line" id="status-line"></div>
+                <div class="status-detail" id="status-detail"></div>
+                <div class="stat-row">
+                  <div class="stat-box">
+                    <div class="stat-label">Your Target</div>
+                    <div class="stat-val" id="stat-target"></div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-label">You're Projected To Have</div>
+                    <div class="stat-val" id="stat-projected"></div>
+                  </div>
+                </div>
+                <p class="assumption-note" id="assumption-note"></p>
+              </div>
+            </div>
+
+            <hr class="divider">
+            <div class="panel">
+              <div class="adj-heading">What if you made a change?</div>
+              <div class="adj-sub">Move the sliders and watch the numbers shift in real time.</div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <span class="slider-label">Monthly savings</span>
+                  <span class="slider-val">
+                    <span id="sv-savings"></span>
+                    <span class="badge" id="badge-savings">adjusted</span>
+                  </span>
+                </div>
+                <input type="range" id="sl-savings" min="0" step="50">
+                <div class="range-ends">
+                  <span class="range-end">$0</span>
+                  <span class="range-end" id="sl-savings-max"></span>
+                </div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <span class="slider-label">Retire at age</span>
+                  <span class="slider-val">
+                    <span id="sv-retire"></span>
+                    <span class="badge" id="badge-retire">adjusted</span>
+                  </span>
+                </div>
+                <input type="range" id="sl-retire" step="1">
+                <div class="range-ends">
+                  <span class="range-end" id="sl-retire-min"></span>
+                  <span class="range-end" id="sl-retire-max"></span>
+                </div>
+              </div>
+
+          <div class="slider-group">
+                <div class="slider-row">
+                  <span class="slider-label">Monthly spending in retirement</span>
+                  <span class="slider-val">
+                    <span id="sv-spending"></span>
+                    <span class="badge" id="badge-spending">adjusted</span>
+                  </span>
+                </div>
+                <input type="range" id="sl-spending" min="0" step="50">
+                <div class="range-ends">
+                  <span class="range-end">$0</span>
+                  <span class="range-end" id="sl-spending-max"></span>
+                </div>
+              </div>
+
+              <button class="reset-btn" id="reset-btn">Reset to your original numbers</button>
+            </div>
+          </div>
+
+        </div><!-- /col-right -->
+
+      </div><!-- /card-body -->
+    </div><!-- /card -->
+
+    <div class="footer">
+      <div class="footer-note">
+        This gives you a starting point — not a verdict.<br>
+        The real conversation happens with Marcus.
+      </div>
+      <div class="footer-brand">Marcus Financial Matters &nbsp;·&nbsp; Denver, CO</div>
+    </div>
+
+  </div><!-- /container -->
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    const fields = {
+      age:     $('f-age'),
+      retire:  $('f-retire'),
+      income:  $('f-income'),
+      savings: $('f-savings'),
+      current: $('f-current'),
+    };
+
+    const slSavings  = $('sl-savings');
+    const slRetire   = $('sl-retire');
+    const slSpending = $('sl-spending');
+
+    let base = null;
+
+    // ── Formatting ──────────────────────────────────────────────────────────
+
+    function fmt(n, compact) {
+      if (compact) {
+        if (n >= 1e6)  return '$' + (n / 1e6).toFixed(1) + 'M';
+        if (n >= 1e4)  return '$' + Math.round(n / 1000) + 'K';
+      }
+      return '$' + Math.round(n).toLocaleString();
+    }
+
+    // ── Core calculation ─────────────────────────────────────────────────────
+
+    function calc(income, savings, current, age, retireAge, monthlySpending) {
+      const expenses   = monthlySpending;
+      const target     = expenses * 12 * 25;
+      const years      = retireAge - age;
+      const r          = 0.07 / 12;
+      const n          = years * 12;
+      const fvLump     = current * Math.pow(1.07, years);
+      const fvFlow     = n > 0 ? savings * ((Math.pow(1 + r, n) - 1) / r) : 0;
+      const projected  = fvLump + fvFlow;
+      const gap        = projected - target;
+      const pct        = target > 0 ? gap / target : 0;
+      const monthlyAdj = n > 0 ? Math.abs(gap) * r / (Math.pow(1 + r, n) - 1) : 0;
+
+      return { target, projected, gap, pct, monthlyAdj, retireAge };
+    }
+
+    // ── Status content ───────────────────────────────────────────────────────
+
+    function getContent(r) {
+      const { target, projected, gap, pct, monthlyAdj, retireAge } = r;
+
+      if (pct > 0.05) return {
+        state:  'green',
+        line:   "You're in good shape — you're actually ahead of where you need to be.",
+        detail: `You're on pace to have ${fmt(projected, true)} saved by retirement. That's ${fmt(Math.abs(gap), true)} more than your target — roughly ${fmt(monthlyAdj)}/month ahead.`
+      };
+
+      if (pct >= 0) return {
+        state:  'green',
+        line:   "You're right where you need to be. Keep doing what you're doing.",
+        detail: `You're projected to hit your number — you're tracking right at your target of ${fmt(target, true)}.`
+      };
+
+      if (pct >= -0.05) return {
+        state:  'yellow',
+        line:   "You're close — just a little behind where you want to be.",
+        detail: `You're about ${fmt(monthlyAdj)}/month short of hitting your target. Small adjustments could close that gap — try the sliders below.`
+      };
+
+      return {
+        state:  'red',
+        line:   "You're behind — but this isn't hopeless. Here's what the gap actually looks like.",
+        detail: `To hit your number by ${retireAge}, you'd need to save about ${fmt(monthlyAdj)}/month more than you currently are. Adjust your savings or retirement age below to see what moves the needle.`
+      };
+    }
+
+    // ── Validation ───────────────────────────────────────────────────────────
+
+    function validate() {
+      document.querySelectorAll('.field-error').forEach(el => {
+        el.textContent = '';
+        el.classList.remove('show');
+      });
+      document.querySelectorAll('.field input').forEach(el => el.classList.remove('is-error'));
+
+      const raw = {
+        age:     parseInt(fields.age.value),
+        retire:  parseInt(fields.retire.value),
+        income:  parseFloat(fields.income.value),
+        savings: parseFloat(fields.savings.value),
+        current: parseFloat(fields.current.value),
+      };
+
+      for (const f of ['age', 'retire', 'income', 'savings', 'current']) {
+        if (fields[f].value === '') return null;
+      }
+
+      let ok = true;
+      function err(id, field, msg) {
+        $(id).textContent = msg;
+        $(id).classList.add('show');
+        fields[field].classList.add('is-error');
+        ok = false;
+      }
+
+      if (isNaN(raw.age)     || raw.age < 25 || raw.age > 70)       err('err-age',     'age',     'Enter an age between 25 and 70');
+      if (isNaN(raw.retire)  || raw.retire <= raw.age)               err('err-retire',  'retire',  'Must be after your current age');
+      if (isNaN(raw.income)  || raw.income <= 0)                     err('err-income',  'income',  'Enter a valid monthly income');
+      if (isNaN(raw.savings) || raw.savings < 0)                     err('err-savings', 'savings', 'Enter 0 or more');
+      if (!isNaN(raw.income) && !isNaN(raw.savings) && raw.savings >= raw.income)
+                                                                     err('err-savings', 'savings', 'Savings must be less than income');
+      if (isNaN(raw.current) || raw.current < 0)                    err('err-current', 'current', 'Enter 0 or more');
+
+      return ok ? raw : null;
+    }
+
+    // ── Traffic light ────────────────────────────────────────────────────────
+
+    function setLight(state) {
+      ['red', 'yellow', 'green'].forEach(color => {
+        const el = $('tl-' + color);
+        el.classList.toggle('on',  color === state);
+        el.classList.toggle('off', color !== state);
+      });
+    }
+
+    // ── Slider track fill ────────────────────────────────────────────────────
+
+    function fillTrack(slider) {
+      const min = parseFloat(slider.min);
+      const max = parseFloat(slider.max);
+      const pct = ((parseFloat(slider.value) - min) / (max - min)) * 100;
+      slider.style.background =
+        `linear-gradient(to right, var(--navy) ${pct}%, var(--border) ${pct}%)`;
+    }
+
+    // ── Main update ──────────────────────────────────────────────────────────
+
+    function update() {
+      const vals      = validate();
+      const resultsEl = $('results');
+      const promptEl  = $('prompt');
+
+      if (!vals) {
+        resultsEl.classList.remove('show');
+        promptEl.style.display = '';
+        return;
+      }
+
+      if (!base) {
+        base = vals;
+        base.monthlyExpenses = vals.income - vals.savings;
+
+        const savMax = Math.max(vals.savings * 2, 2000);
+        slSavings.min   = 0;
+        slSavings.max   = savMax;
+        slSavings.value = vals.savings;
+        $('sl-savings-max').textContent = fmt(savMax);
+
+        const retMin = Math.max(vals.age + 1, vals.retire - 10);
+        const retMax = vals.retire + 10;
+        slRetire.min   = retMin;
+        slRetire.max   = retMax;
+        slRetire.value = vals.retire;
+        $('sl-retire-min').textContent = retMin;
+        $('sl-retire-max').textContent = retMax;
+
+        const spendMax = Math.max(base.monthlyExpenses * 2, 2000);
+        slSpending.min   = 0;
+        slSpending.max   = spendMax;
+        slSpending.value = base.monthlyExpenses;
+        $('sl-spending-max').textContent = fmt(spendMax);
+      }
+
+      fillTrack(slSavings);
+      fillTrack(slRetire);
+      fillTrack(slSpending);
+
+      const adjSavings  = parseFloat(slSavings.value);
+      const adjRetire   = parseInt(slRetire.value);
+      const adjSpending = parseFloat(slSpending.value);
+
+      $('sv-savings').textContent  = fmt(adjSavings);
+      $('sv-retire').textContent   = adjRetire;
+      $('sv-spending').textContent = fmt(adjSpending);
+
+      const savAdj  = adjSavings  !== base.savings;
+      const retAdj  = adjRetire   !== base.retire;
+      const spndAdj = adjSpending !== base.monthlyExpenses;
+
+      $('badge-savings').classList.toggle('show', savAdj);
+      $('badge-retire').classList.toggle('show', retAdj);
+      $('badge-spending').classList.toggle('show', spndAdj);
+      $('reset-btn').classList.toggle('show', savAdj || retAdj || spndAdj);
+
+      $('assumption-note').textContent =
+        `Target assumes ${fmt(adjSpending)}/month in retirement spending — the same as your current expenses. Adjust the slider below if you expect to spend differently.`;
+
+      const result  = calc(vals.income, adjSavings, vals.current, vals.age, adjRetire, adjSpending);
+      const content = getContent(result);
+
+      setLight(content.state);
+      $('status-line').textContent    = content.line;
+      $('status-detail').textContent  = content.detail;
+      $('stat-target').textContent    = fmt(result.target, true);
+      $('stat-projected').textContent = fmt(result.projected, true);
+
+      promptEl.style.display = 'none';
+      resultsEl.classList.add('show');
+    }
+
+    function resetSliders() {
+      if (!base) return;
+      slSavings.value  = base.savings;
+      slRetire.value   = base.retire;
+      slSpending.value = base.monthlyExpenses;
+      update();
+    }
+
+    // ── Event wiring ─────────────────────────────────────────────────────────
+
+    Object.values(fields).forEach(f => f.addEventListener('input', () => { base = null; update(); }));
+    slSavings.addEventListener('input', update);
+    slRetire.addEventListener('input', update);
+    slSpending.addEventListener('input', update);
+    $('reset-btn').addEventListener('click', resetSliders);
+  </script>
+</body>
+</html>
